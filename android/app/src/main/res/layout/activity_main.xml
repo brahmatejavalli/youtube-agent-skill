@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="WonderPilot"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/status_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Not connected. Connect Google to begin."
+            android:textIsSelectable="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/connect_button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Connect Google" />
+
+            <Button
+                android:id="@+id/disconnect_button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Disconnect" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progress_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Channel"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/channel_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Refresh channel stats" />
+
+        <TextView
+            android:id="@+id/channel_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Videos and search"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/load_videos_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Load my videos" />
+
+        <EditText
+            android:id="@+id/search_query"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Search YouTube"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/search_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Search" />
+
+        <Spinner
+            android:id="@+id/videos_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <TextView
+            android:id="@+id/videos_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Video details and editing"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/video_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Video ID"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/load_video_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Load video" />
+
+        <TextView
+            android:id="@+id/video_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textIsSelectable="true" />
+
+        <EditText
+            android:id="@+id/edit_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Title"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/edit_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Description"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
+
+        <EditText
+            android:id="@+id/edit_tags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tags (comma separated)"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/edit_category"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Category ID (default 22)"
+            android:inputType="number" />
+
+        <Button
+            android:id="@+id/save_metadata_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Review and save metadata" />
+
+        <Button
+            android:id="@+id/choose_thumbnail_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Choose thumbnail image" />
+
+        <TextView
+            android:id="@+id/thumbnail_file_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No thumbnail selected"
+            android:textIsSelectable="true" />
+
+        <Button
+            android:id="@+id/set_thumbnail_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Review and set thumbnail" />
+
+        <EditText
+            android:id="@+id/existing_schedule_at"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Schedule existing video (ISO time, e.g. 2026-12-31T18:00:00Z)"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/schedule_existing_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Review and schedule existing video" />
+
+        <Button
+            android:id="@+id/publish_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Review and publish video publicly" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Upload or schedule a new video"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/choose_video_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Choose video file" />
+
+        <TextView
+            android:id="@+id/upload_file_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No video selected"
+            android:textIsSelectable="true" />
+
+        <EditText
+            android:id="@+id/upload_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Upload title"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/upload_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Description"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
+
+        <EditText
+            android:id="@+id/upload_tags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tags (comma separated)"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/upload_schedule_at"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Optional schedule time (ISO, e.g. 2026-12-31T18:00:00Z)"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/review_upload_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Review private upload or schedule" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Comments"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/load_comments_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Load comments for video ID" />
+
+        <Spinner
+            android:id="@+id/comments_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <TextView
+            android:id="@+id/comments_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textIsSelectable="true" />
+
+        <EditText
+            android:id="@+id/comment_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Comment ID"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/reply_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Reply text"
+            android:inputType="textMultiLine"
+            android:minLines="2" />
+
+        <Button
+            android:id="@+id/reply_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Review and reply" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Analytics and retention"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/analytics_video_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Video ID for analytics"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/analytics_start"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Start date (YYYY-MM-DD)"
+            android:inputType="date" />
+
+        <EditText
+            android:id="@+id/analytics_end"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="End date (YYYY-MM-DD)"
+            android:inputType="date" />
+
+        <Button
+            android:id="@+id/analytics_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Get video analytics" />
+
+        <Button
+            android:id="@+id/retention_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Get retention curve" />
+
+        <TextView
+            android:id="@+id/analytics_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"
+            android:textIsSelectable="true" />
+
+    </LinearLayout>
+</ScrollView>
