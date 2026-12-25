@@ -143,26 +143,37 @@ class YouTubeApi {
         }, onSuccess, onError)
     }
 
-    fun videos(
-        token: String,
-        onSuccess: (JSONArray) -> Unit,
-        onError: (ApiError) -> Unit
-    ) {
-        execute({
-            val channel = jsonRequest(
-                token,
-                "GET",
-                "https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true"
-            ).optJSONArray("items")?.optJSONObject(0)
-                ?: throw ApiException("No YouTube channel was found for this account.", 404)
-            val playlistId = channel.getJSONObject("contentDetails")
-                .getJSONObject("relatedPlaylists").getString("uploads")
-            val playlist = jsonRequest(
-                token,
-                "GET",
-                "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=$playlistId&maxResults=50"
+    private fun channelBlocking(token: String): JSONObject {
+        val response = jsonRequest(
+            token,
+            "GET",
+            "https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true"
+        )
+        return response.optJSONArray("items")?.optJSONObject(0)
+            ?: throw ApiException("No YouTube channel was found for this account.", 404)
+    }
+
+    private fun videosBlocking(token: String, playlistId: String? = null): JSONArray {
+        val uploadsPlaylistId = playlistId ?: channelBlocking(token)
+            .optJSONObject("contentDetails")
+            ?.optJSONObject("relatedPlaylists")
+            ?.optString("uploads")
+            .orEmpty()
+        if (uploadsPlaylistId.isBlank()) {
+            throw ApiException("The channel has no uploads playlist.", 404)
+        }
+
+        val ids = linkedSetOf<String>()
+        var pageToken: String? = null
+        while (true) {
+            val url = StringBuilder(
+                "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet" +
+                    "&playlistId=${URLEncoder.encode(uploadsPlaylistId, "UTF-8")}&maxResults=50"
             )
-            val ids = mutableListOf<String>()
+            pageToken?.let { tokenValue ->
+                url.append("&pageToken=${URLEncoder.encode(tokenValue, "UTF-8")}")
+            }
+            val playlist = jsonRequest(token, "GET", url.toString())
             playlist.optJSONArray("items")?.let { items ->
                 for (index in 0 until items.length()) {
                     val videoId = items.optJSONObject(index)
@@ -172,16 +183,67 @@ class YouTubeApi {
                     if (!videoId.isNullOrBlank()) ids.add(videoId)
                 }
             }
+            val nextPageToken = playlist.optString("nextPageToken")
+            if (nextPageToken.isBlank() || nextPageToken == pageToken) break
+            pageToken = nextPageToken
+        }
 
-            if (ids.isEmpty()) {
-                JSONArray()
-            } else {
+        val videos = JSONArray()
+        ids.toList().chunked(50).forEach { batch ->
+            val response = jsonRequest(
+                token,
+                "GET",
+                "https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails,status" +
+                    "&id=${batch.joinToString(",")}"
+            )
+            response.optJSONArray("items")?.let { items ->
+                for (index in 0 until items.length()) {
+                    items.optJSONObject(index)?.let { videos.put(it) }
+                }
+            }
+        }
+        return videos
+    }
+
+    fun videos(
+        token: String,
+        onSuccess: (JSONArray) -> Unit,
+        onError: (ApiError) -> Unit
+    ) {
+        execute({ videosBlocking(token) }, onSuccess, onError)
+    }
+
+    /** Load live channel totals, every uploaded video, and channel-period analytics. */
+    fun dashboard(
+        token: String,
+        startDate: String,
+        endDate: String,
+        onSuccess: (JSONObject) -> Unit,
+        onError: (ApiError) -> Unit
+    ) {
+        execute({
+            val channel = channelBlocking(token)
+            val uploadsPlaylistId = channel.optJSONObject("contentDetails")
+                ?.optJSONObject("relatedPlaylists")
+                ?.optString("uploads")
+                .orEmpty()
+            val videos = videosBlocking(token, uploadsPlaylistId)
+            val analytics = try {
                 jsonRequest(
                     token,
                     "GET",
-                    "https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails,status&id=${ids.joinToString(",")}"
-                ).optJSONArray("items") ?: JSONArray()
+                    "https://youtubeanalytics.googleapis.com/youtube/v2/reports" +
+                        "?ids=channel==MINE&startDate=$startDate&endDate=$endDate" +
+                        "&metrics=views,likes,comments"
+                )
+            } catch (error: ApiException) {
+                if (error.status == 401) throw error
+                JSONObject().put("error", error.message ?: "Channel analytics unavailable.")
             }
+            JSONObject()
+                .put("channel", channel)
+                .put("videos", videos)
+                .put("analytics", analytics)
         }, onSuccess, onError)
     }
 

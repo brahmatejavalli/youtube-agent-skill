@@ -58,6 +58,73 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
+            android:text="Live statistics dashboard"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Connect Google to load real channel and video data." />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/dashboard_start"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:hint="Start date (YYYY-MM-DD)"
+                android:inputType="date" />
+
+            <EditText
+                android:id="@+id/dashboard_end"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="End date (YYYY-MM-DD)"
+                android:inputType="date" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/dashboard_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Load live channel + video statistics" />
+
+        <TextView
+            android:id="@+id/dashboard_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="No dashboard loaded yet."
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Channel analytics for the selected dates"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/channel_analytics_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="No channel analytics loaded yet."
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
             android:text="Channel"
             android:textSize="20sp"
             android:textStyle="bold" />

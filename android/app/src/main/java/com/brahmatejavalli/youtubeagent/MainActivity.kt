@@ -81,6 +81,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         val today = LocalDate.now()
+        editText(R.id.dashboard_start).setText(today.minusMonths(1).toString())
+        editText(R.id.dashboard_end).setText(today.toString())
         editText(R.id.analytics_start).setText(today.minusMonths(1).toString())
         editText(R.id.analytics_end).setText(today.toString())
 
@@ -119,7 +121,7 @@ class MainActivity : AppCompatActivity() {
             }
 
         onClick(R.id.connect_button) {
-            if (!busy) auth.connect { loadChannel() }
+            if (!busy) auth.connect { loadDashboard() }
         }
         onClick(R.id.disconnect_button) {
             confirm(
@@ -132,6 +134,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        onClick(R.id.dashboard_button) { loadDashboard() }
         onClick(R.id.channel_button) { loadChannel() }
         onClick(R.id.load_videos_button) { loadVideos() }
         onClick(R.id.search_button) { searchVideos() }
@@ -217,25 +220,75 @@ class MainActivity : AppCompatActivity() {
             val channel = json.optJSONArray("items")?.optJSONObject(0)
             if (channel == null) {
                 setText(R.id.channel_output, "No channel was found for this account.")
-                return@perform
+            } else {
+                showChannel(channel)
+                setText(R.id.status_text, "Live channel statistics updated.")
             }
-            val snippet = channel.optJSONObject("snippet") ?: JSONObject()
-            val statistics = channel.optJSONObject("statistics") ?: JSONObject()
-            val uploads = channel.optJSONObject("contentDetails")
-                ?.optJSONObject("relatedPlaylists")
-                ?.optString("uploads") ?: ""
-            setText(
-                R.id.channel_output,
-                "${snippet.optString("title")}\n" +
-                    "Channel ID: ${channel.optString("id")}\n" +
-                    "Subscribers: ${statistics.optString("subscriberCount", "0")}\n" +
-                    "Videos: ${statistics.optString("videoCount", "0")}\n" +
-                    "Views: ${statistics.optString("viewCount", "0")}\n" +
-                    "Uploads playlist: $uploads"
-            )
         }) { token, success, error ->
             api.channel(token, success, error)
         }
+    }
+
+    private fun loadDashboard() {
+        val start = value(R.id.dashboard_start)
+        val end = value(R.id.dashboard_end)
+        if (!validDateRange(start, end)) return
+        setText(R.id.status_text, "Loading live channel and video statistics…")
+        perform<JSONObject>({ json -> showDashboard(json) }) { token, success, error ->
+            api.dashboard(token, start, end, success, error)
+        }
+    }
+
+    private fun showDashboard(json: JSONObject) {
+        val channel = json.optJSONObject("channel")
+        if (channel == null) {
+            showError("The dashboard did not return a channel.")
+            return
+        }
+        showChannel(channel)
+        val videos = json.optJSONArray("videos") ?: JSONArray()
+        showVideoItems(videos)
+
+        val analytics = json.optJSONObject("analytics")
+        val analyticsError = analytics?.optString("error")?.takeIf { it.isNotBlank() }
+        setText(
+            R.id.channel_analytics_output,
+            if (analyticsError != null) {
+                "Channel analytics unavailable: $analyticsError"
+            } else {
+                formatAnalytics(analytics ?: JSONObject())
+            }
+        )
+
+        val statistics = channel.optJSONObject("statistics") ?: JSONObject()
+        setText(
+            R.id.dashboard_output,
+            "Live channel summary\n" +
+                "Subscribers: ${statistics.optString("subscriberCount", "0")}\n" +
+                "Total views: ${statistics.optString("viewCount", "0")}\n" +
+                "Channel videos: ${statistics.optString("videoCount", "0")}\n" +
+                "Videos loaded: ${videos.length()}\n" +
+                "Analytics period: ${value(R.id.dashboard_start)} to ${value(R.id.dashboard_end)}"
+        )
+        setText(R.id.status_text, "Live dashboard updated.")
+    }
+
+    private fun showChannel(channel: JSONObject) {
+        setText(R.id.channel_output, channelSummary(channel))
+    }
+
+    private fun channelSummary(channel: JSONObject): String {
+        val snippet = channel.optJSONObject("snippet") ?: JSONObject()
+        val statistics = channel.optJSONObject("statistics") ?: JSONObject()
+        val uploads = channel.optJSONObject("contentDetails")
+            ?.optJSONObject("relatedPlaylists")
+            ?.optString("uploads") ?: ""
+        return "${snippet.optString("title")}\n" +
+            "Channel ID: ${channel.optString("id")}\n" +
+            "Subscribers: ${statistics.optString("subscriberCount", "0")}\n" +
+            "Videos: ${statistics.optString("videoCount", "0")}\n" +
+            "Views: ${statistics.optString("viewCount", "0")}\n" +
+            "Uploads playlist: $uploads"
     }
 
     private fun loadVideos() {
@@ -488,18 +541,47 @@ class MainActivity : AppCompatActivity() {
             showError("Enter a video ID for analytics.")
             return
         }
-        try {
-            LocalDate.parse(start)
-            LocalDate.parse(end)
-        } catch (_: DateTimeParseException) {
-            showError("Use YYYY-MM-DD for analytics dates.")
-            return
-        }
+        if (!validDateRange(start, end)) return
         perform<JSONObject>({ json ->
-            setText(R.id.analytics_output, json.toString(2))
+            setText(R.id.analytics_output, formatAnalytics(json))
         }) { token, success, error ->
             api.analytics(token, id, start, end, retention, success, error)
         }
+    }
+
+    private fun validDateRange(start: String, end: String): Boolean {
+        return try {
+            val startDate = LocalDate.parse(start)
+            val endDate = LocalDate.parse(end)
+            if (startDate.isAfter(endDate)) {
+                showError("The analytics start date must be on or before the end date.")
+                false
+            } else {
+                true
+            }
+        } catch (_: DateTimeParseException) {
+            showError("Use YYYY-MM-DD for analytics dates.")
+            false
+        }
+    }
+
+    private fun formatAnalytics(json: JSONObject): String {
+        val rows = json.optJSONArray("rows")
+        if (rows == null || rows.length() == 0) return "No analytics data for this period."
+        val headers = json.optJSONArray("columnHeaders")
+        val lines = mutableListOf<String>()
+        for (rowIndex in 0 until rows.length()) {
+            val row = rows.optJSONArray(rowIndex) ?: continue
+            val values = mutableListOf<String>()
+            for (columnIndex in 0 until row.length()) {
+                val name = headers?.optJSONObject(columnIndex)?.optString("name")
+                    ?: "Metric ${columnIndex + 1}"
+                val value = row.opt(columnIndex)?.toString() ?: "0"
+                values.add("$name: $value")
+            }
+            if (values.isNotEmpty()) lines.add(values.joinToString("\n"))
+        }
+        return if (lines.isEmpty()) "No analytics data for this period." else lines.joinToString("\n\n")
     }
 
     private fun parseTags(value: String): List<String> =

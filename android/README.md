@@ -8,6 +8,7 @@ app.
 ## Included features
 
 - Google account selection and OAuth authorization
+- Live dashboard with channel totals, all uploaded videos, and channel-period analytics
 - Channel name, subscriber count, video count, views, and uploads playlist
 - My videos and YouTube search
 - Video details and statistics
@@ -17,7 +18,7 @@ app.
 - Scheduling a new upload or an existing private video
 - Comment listing and replies
 - Explicit public-publishing confirmation
-- Video analytics and audience-retention curve
+- Readable video analytics and audience-retention curve output
 
 Every write action has a confirmation dialog. New uploads always send
 `privacyStatus=private`; scheduling also keeps the video private until its
@@ -89,6 +90,7 @@ and approve the requested YouTube and Analytics scopes.
 - The app does not store a refresh token or OAuth client secret. If Google
   authorization is unavailable, check the Android client package name and
   SHA-1 registration.
-- This repository contains the Android source project, not a prebuilt APK.
-  The sandbox used to create it did not include Java or the Android SDK, so the
-  project still needs a Gradle build and on-device test in Android Studio.
+- The live dashboard requires Google authorization and the YouTube Data and
+  Analytics APIs. It does not use sample or fabricated statistics.
+- The Android source project still needs an on-device test in Android Studio or
+  on a physical device; compilation alone does not verify OAuth or API behavior.
