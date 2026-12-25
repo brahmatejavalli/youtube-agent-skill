@@ -55,7 +55,8 @@ jobs:
             printf '%s\n' "$output" > /tmp/wonderpilot-sha1.txt
             exit 0
           fi
-          sha1="$(printf '%s\n' "$output" | sed -n 's/.*SHA-1:[[:space:]]*//p' | head -n 1 | tr -d ':\r ' | tr 'A-F' 'a-f')"
+          sha1_line="$(printf '%s\n' "$output" | grep -i 'SHA-1' | head -n 1)"
+          sha1="$(printf '%s\n' "$sha1_line" | grep -ioE '([0-9a-f]{2}:){19}[0-9a-f]{2}|[0-9a-f]{40}' | head -n 1 | tr 'A-F' 'a-f')"
           if [ -z "$sha1" ]; then
             echo "result=error-parse" >> "$GITHUB_OUTPUT"
             printf '%s\n' "$output" > /tmp/wonderpilot-sha1.txt
