@@ -1,7 +1,9 @@
 name: Inspect WonderPilot APK
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - arena/cf63b540-youtube-agent-skill
 
 permissions:
   contents: read
