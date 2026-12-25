@@ -1,5 +1,8 @@
 name: Build WonderPilot APK
 
+permissions:
+  contents: write
+
 on:
   push:
     branches:
@@ -34,6 +37,31 @@ jobs:
 
       - name: Build debug APK
         run: cd android && ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Create API-downloadable APK blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .build-artifacts
+          python3 - <<'PY'
+          import base64
+          import json
+          from pathlib import Path
+
+          apk = Path("android/app/build/outputs/apk/debug/app-debug.apk").read_bytes()
+          Path(".build-artifacts/blob-request.json").write_text(json.dumps({
+              "content": base64.b64encode(apk).decode("ascii"),
+              "encoding": "base64"
+          }))
+          PY
+          BLOB_SHA=$(gh api --method POST "repos/$GITHUB_REPOSITORY/git/blobs" --input .build-artifacts/blob-request.json --jq '.sha')
+          printf '%s\n' "$BLOB_SHA" > .build-artifacts/wonderpilot-apk-sha.txt
+          rm .build-artifacts/blob-request.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .build-artifacts/wonderpilot-apk-sha.txt
+          git commit -m "Record WonderPilot APK blob"
+          git push origin "HEAD:arena/cf63b540-youtube-agent-skill"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
