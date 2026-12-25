@@ -1,0 +1,53 @@
+name: Inspect WonderPilot APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android build tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "build-tools;35.0.0"
+
+      - name: Download the existing v2 APK
+        run: |
+          curl -fL --retry 3 \
+            'https://github.com/brahmatejavalli/youtube-agent-skill/releases/download/wonderpilot-debug-v2/WonderPilot-debug.apk' \
+            -o /tmp/WonderPilot-debug.apk
+
+      - name: Extract the signing SHA-1
+        id: fingerprint
+        shell: bash
+        run: |
+          output="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs /tmp/WonderPilot-debug.apk)"
+          printf '%s\n' "$output"
+          sha1="$(printf '%s\n' "$output" | sed -n 's/.*certificate SHA-1: //p' | head -n 1 | tr -d ':\r' | tr 'A-F' 'a-f')"
+          test -n "$sha1"
+          printf '%s\n' "$sha1" > /tmp/wonderpilot-sha1.txt
+          echo "sha1=$sha1" >> "$GITHUB_OUTPUT"
+
+      # The artifact name exposes the fingerprint through the GitHub API,
+      # without requiring the artifact contents to be downloaded.
+      - name: Record the fingerprint
+        uses: actions/upload-artifact@v4
+        with:
+          name: wonderpilot-sha1-${{ steps.fingerprint.outputs.sha1 }}
+          path: /tmp/wonderpilot-sha1.txt
+          if-no-files-found: error
