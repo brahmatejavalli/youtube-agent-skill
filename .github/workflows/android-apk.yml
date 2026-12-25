@@ -1,8 +1,5 @@
 name: Build WonderPilot APK
 
-permissions:
-  contents: write
-
 on:
   push:
     branches:
@@ -44,10 +41,3 @@ jobs:
           name: wonderpilot-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
-      - name: Update debug release APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk WonderPilot-debug.apk
-          gh release upload wonderpilot-debug-v1 WonderPilot-debug.apk --clobber
