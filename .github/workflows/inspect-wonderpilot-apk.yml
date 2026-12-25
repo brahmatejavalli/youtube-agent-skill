@@ -36,18 +36,40 @@ jobs:
         id: fingerprint
         shell: bash
         run: |
-          output="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs /tmp/WonderPilot-debug.apk)"
+          set +e
+          printf 'pending\n' > /tmp/wonderpilot-sha1.txt
+          apksigner_bin="$(command -v apksigner 2>/dev/null || true)"
+          if [ -z "$apksigner_bin" ]; then
+            apksigner_bin="$(find /usr/local /opt /home/runner -type f -name apksigner 2>/dev/null | head -n 1)"
+          fi
+          if [ -z "$apksigner_bin" ]; then
+            echo "result=error-no-apksigner" >> "$GITHUB_OUTPUT"
+            printf 'apksigner not found\n' > /tmp/wonderpilot-sha1.txt
+            exit 0
+          fi
+          output="$("$apksigner_bin" verify --print-certs /tmp/WonderPilot-debug.apk 2>&1)"
+          status=$?
           printf '%s\n' "$output"
-          sha1="$(printf '%s\n' "$output" | sed -n 's/.*certificate SHA-1: //p' | head -n 1 | tr -d ':\r' | tr 'A-F' 'a-f')"
-          test -n "$sha1"
+          if [ "$status" -ne 0 ]; then
+            echo "result=error-apksigner" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "$output" > /tmp/wonderpilot-sha1.txt
+            exit 0
+          fi
+          sha1="$(printf '%s\n' "$output" | sed -n 's/.*SHA-1:[[:space:]]*//p' | head -n 1 | tr -d ':\r ' | tr 'A-F' 'a-f')"
+          if [ -z "$sha1" ]; then
+            echo "result=error-parse" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "$output" > /tmp/wonderpilot-sha1.txt
+            exit 0
+          fi
           printf '%s\n' "$sha1" > /tmp/wonderpilot-sha1.txt
-          echo "sha1=$sha1" >> "$GITHUB_OUTPUT"
+          echo "result=ok-$sha1" >> "$GITHUB_OUTPUT"
 
-      # The artifact name exposes the fingerprint through the GitHub API,
+      # The artifact name exposes the result through the GitHub API,
       # without requiring the artifact contents to be downloaded.
       - name: Record the fingerprint
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wonderpilot-sha1-${{ steps.fingerprint.outputs.sha1 }}
+          name: wonderpilot-apk-${{ steps.fingerprint.outputs.result }}
           path: /tmp/wonderpilot-sha1.txt
-          if-no-files-found: error
+          if-no-files-found: warn
