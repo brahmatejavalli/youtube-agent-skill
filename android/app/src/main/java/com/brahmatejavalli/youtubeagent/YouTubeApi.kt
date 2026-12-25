@@ -164,14 +164,17 @@ class YouTubeApi {
         }
 
         val ids = linkedSetOf<String>()
+        val seenPageTokens = mutableSetOf<String>()
         var pageToken: String? = null
         while (true) {
+            val currentPageToken = pageToken
+            if (currentPageToken != null && !seenPageTokens.add(currentPageToken)) break
             val url = StringBuilder(
                 "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet" +
                     "&playlistId=${URLEncoder.encode(uploadsPlaylistId, "UTF-8")}&maxResults=50"
             )
-            pageToken?.let { tokenValue ->
-                url.append("&pageToken=${URLEncoder.encode(tokenValue, "UTF-8")}")
+            if (currentPageToken != null) {
+                url.append("&pageToken=${URLEncoder.encode(currentPageToken, "UTF-8")}")
             }
             val playlist = jsonRequest(token, "GET", url.toString())
             playlist.optJSONArray("items")?.let { items ->
@@ -184,7 +187,7 @@ class YouTubeApi {
                 }
             }
             val nextPageToken = playlist.optString("nextPageToken")
-            if (nextPageToken.isBlank() || nextPageToken == pageToken) break
+            if (nextPageToken.isBlank()) break
             pageToken = nextPageToken
         }
 
@@ -234,7 +237,8 @@ class YouTubeApi {
                     "GET",
                     "https://youtubeanalytics.googleapis.com/youtube/v2/reports" +
                         "?ids=channel==MINE&startDate=$startDate&endDate=$endDate" +
-                        "&metrics=views,likes,comments"
+                        "&metrics=views,likes,comments,subscribersGained,averageViewDuration" +
+                        "&dimensions=day"
                 )
             } catch (error: ApiException) {
                 if (error.status == 401) throw error

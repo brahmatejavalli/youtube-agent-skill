@@ -315,8 +315,11 @@ class MainActivity : AppCompatActivity() {
             val title = item.optJSONObject("snippet")?.optString("title") ?: id
             val statistics = item.optJSONObject("statistics")
             val views = statistics?.optString("viewCount", "0") ?: "0"
+            val likes = statistics?.optString("likeCount", "0") ?: "0"
+            val comments = statistics?.optString("commentCount", "0") ?: "0"
             val privacy = item.optJSONObject("status")?.optString("privacyStatus") ?: ""
-            "$title\n$id • $views views${if (privacy.isNotBlank()) " • $privacy" else ""}"
+            "$title\n$id • $views views • $likes likes • $comments comments" +
+                "${if (privacy.isNotBlank()) " • $privacy" else ""}"
         }
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
