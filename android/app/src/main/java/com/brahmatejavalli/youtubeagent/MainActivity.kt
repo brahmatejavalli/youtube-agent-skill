@@ -26,8 +26,20 @@ import java.time.format.DateTimeParseException
 import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var api: YouTubeApi
-    private lateinit var auth: GoogleAuth
+    private val api: YouTubeApi by lazy { YouTubeApi() }
+    private val auth: GoogleAuth by lazy {
+        GoogleAuth(
+            activity = this,
+            launchAccountPicker = { accountPicker.launch(it) },
+            launchAuthorization = { pendingIntent ->
+                authorizationLauncher.launch(
+                    IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                )
+            },
+            onConnected = { email -> setText(R.id.status_text, "Connected: $email") },
+            onError = { message -> handleAuthError(message) }
+        )
+    }
 
     private var busy = false
     private var videoItems = listOf<JSONObject>()
@@ -63,22 +75,16 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        api = YouTubeApi()
-        auth = GoogleAuth(
-            activity = this,
-            launchAccountPicker = { accountPicker.launch(it) },
-            launchAuthorization = { pendingIntent ->
-                authorizationLauncher.launch(
-                    IntentSenderRequest.Builder(pendingIntent.intentSender).build()
-                )
-            },
-            onConnected = { email -> setText(R.id.status_text, "Connected: $email") },
-            onError = { message -> handleAuthError(message) }
+        // Defer Google authorization and API setup until the user requests them.
+        val savedEmail = GoogleAuth.getSavedAccountEmail(this)
+        setText(
+            R.id.status_text,
+            if (savedEmail.isNullOrBlank()) {
+                "Welcome to WonderPilot. Connect Google when you're ready."
+            } else {
+                "Saved account: $savedEmail. Tap Connect Google to authorize."
+            }
         )
-
-        auth.savedAccountEmail?.let { email ->
-            setText(R.id.status_text, "Saved account: $email. Tap Connect Google to authorize.")
-        }
 
         val today = LocalDate.now()
         editText(R.id.dashboard_start).setText(today.minusMonths(1).toString())

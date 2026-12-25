@@ -34,6 +34,11 @@ class GoogleAuth(
             Scope("https://www.googleapis.com/auth/youtube.force-ssl"),
             Scope("https://www.googleapis.com/auth/yt-analytics.readonly")
         )
+
+        /** Read the saved email without initializing Google Play services authorization. */
+        fun getSavedAccountEmail(activity: Activity): String? =
+            activity.getSharedPreferences(PREFS_NAME, Activity.MODE_PRIVATE)
+                .getString(KEY_ACCOUNT_EMAIL, null)
     }
 
     private val preferences = activity.getSharedPreferences(PREFS_NAME, Activity.MODE_PRIVATE)
