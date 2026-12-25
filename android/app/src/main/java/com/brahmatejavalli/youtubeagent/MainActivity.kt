@@ -2,6 +2,7 @@ package com.brahmatejavalli.youtubeagent
 
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.webkit.MimeTypeMap
 import android.widget.AdapterView
@@ -30,13 +31,12 @@ class MainActivity : AppCompatActivity() {
     private val auth: GoogleAuth by lazy {
         GoogleAuth(
             activity = this,
-            launchAccountPicker = { accountPicker.launch(it) },
             launchAuthorization = { pendingIntent ->
                 authorizationLauncher.launch(
                     IntentSenderRequest.Builder(pendingIntent.intentSender).build()
                 )
             },
-            onConnected = { email -> setText(R.id.status_text, "Connected: $email") },
+            onConnected = { _ -> setText(R.id.status_text, "Google connected") },
             onError = { message -> handleAuthError(message) }
         )
     }
@@ -46,12 +46,6 @@ class MainActivity : AppCompatActivity() {
     private var commentItems = listOf<JSONObject>()
     private var selectedVideoFile: File? = null
     private var selectedThumbnailFile: File? = null
-
-    private val accountPicker = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        auth.onAccountResult(result.resultCode, result.data)
-    }
 
     private val authorizationLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
@@ -74,16 +68,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        Log.d("WonderPilot", "Main layout loaded")
 
         // Defer Google authorization and API setup until the user requests them.
-        val savedEmail = GoogleAuth.getSavedAccountEmail(this)
         setText(
             R.id.status_text,
-            if (savedEmail.isNullOrBlank()) {
-                "Welcome to WonderPilot. Connect Google when you're ready."
-            } else {
-                "Saved account: $savedEmail. Tap Connect Google to authorize."
-            }
+            "Welcome to WonderPilot. Connect Google when you're ready."
         )
 
         val today = LocalDate.now()

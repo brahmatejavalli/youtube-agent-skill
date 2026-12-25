@@ -7,7 +7,7 @@ app.
 
 ## Included features
 
-- Google account selection and OAuth authorization
+- Standard `AuthorizationClient` Google account selection and OAuth permission flow
 - Live dashboard with channel totals, all uploaded videos, and channel-period analytics
 - Channel name, subscriber count, video count, views, and uploads playlist
 - My videos and YouTube search
@@ -94,5 +94,8 @@ and approve the requested YouTube and Analytics scopes.
   Analytics APIs. It does not use sample or fabricated statistics.
 - Launch does not initialize Google authorization or start YouTube API requests;
   networking begins only after Connect or a data/action button is pressed.
+- If Google authorization cancels before the consent screen, check the Android
+  OAuth client's package name and SHA-1 against the installed APK. Diagnostic
+  logs use the `WonderPilot` and `WonderPilotAuth` tags.
 - The Android source project still needs an on-device test in Android Studio or
   on a physical device; compilation alone does not verify OAuth or API behavior.
